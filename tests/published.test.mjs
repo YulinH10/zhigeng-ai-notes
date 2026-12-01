@@ -72,6 +72,21 @@ test('unchanged earlier editions refresh while personal edits, tags and archives
   }
 });
 
+test('the readability article renders its original figure from the current site', () => {
+  const article = includePublishedNotes([]).find(note => note.id === '4cd04134-fdaf-4645-96ae-0001cb328800');
+  assert.ok(article);
+  const source = readFileSync(new URL('../articles/2026-12-01-frontier-model-readability.md', import.meta.url), 'utf8');
+  assert.equal(article.title, source.split('\n')[0].slice(2));
+  assert.equal(article.content, source.split('\n').slice(4).join('\n'));
+
+  const imagePath = 'assets/articles/frontier-model-readability/optimization-and-reading.png';
+  const image = readFileSync(new URL(`../dist/${imagePath}`, import.meta.url));
+  assert.equal(image.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  const rendered = markdown(article.content);
+  assert.equal((rendered.match(/<img /g) || []).length, 1);
+  assert.ok(rendered.includes(`src="./${imagePath}"`));
+});
+
 test('published articles do not duplicate or overwrite saved notes, edits, or archives', () => {
   const personal = { ...PUBLISHED_NOTES[0], title: '我的本地改写', archivedAt: '2026-10-23T00:00:00Z', favorite: true };
   const existing = [{ ...makeSeedNotes()[0], title: '另一篇笔记' }, personal];

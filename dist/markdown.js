@@ -1,5 +1,5 @@
 import { escapeHTML } from './core.js';
-import { safeImageSource, imageMarkupPattern, validImageWidth } from './images.js';
+import { displayImageURL, safeImageSource, imageMarkupPattern, validImageWidth } from './images.js';
 
 // Deliberately supports a small, safe Markdown subset; raw HTML is always text.
 function inline(source) {
@@ -10,11 +10,7 @@ function inline(source) {
   value = value.replace(imageMarkupPattern(), (_, alt, href, size) => {
     const source = safeImageSource(href);
     if (!source) return token(`<span class="missing-image">${alt || '图片地址不受支持'}</span>`);
-    // Resolve bundled article images on this deployment, including localhost previews.
-    // Keep canonical URLs in note content so exported Markdown remains portable.
-    const bundled = source.url?.match(/^https:\/\/yulinh10\.github\.io\/zhigeng-ai-notes\/(assets\/articles\/[a-zA-Z0-9_/-]+\.(?:svg|png|jpe?g|webp))$/);
-    const url = bundled ? `./${bundled[1]}` : source.url;
-    const attributes = source.id ? `data-attachment-id="${source.id}"` : `src="${url}"`;
+    const attributes = source.id ? `data-attachment-id="${source.id}"` : `src="${displayImageURL(source.url)}"`;
     const width = validImageWidth(size);
     return token(`<img class="note-image" ${attributes}${width === null ? '' : ` style="width:${width}%;max-height:none"`} alt="${alt || '笔记图片'}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`);
   });

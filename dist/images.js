@@ -61,6 +61,12 @@ export function safeImageSource(source) {
   return null;
 }
 
+export function displayImageURL(url) {
+  // Use the current deployment for bundled images and keep canonical URLs in Markdown exports.
+  const bundled = url.match(/^https:\/\/yulinh10\.github\.io\/zhigeng-ai-notes\/(assets\/articles\/[a-zA-Z0-9_/-]+\.(?:svg|png|jpe?g|webp))$/);
+  return bundled ? `./${bundled[1]}` : url;
+}
+
 function database() {
   if (!databasePromise) databasePromise = new Promise((resolve, reject) => {
     if (!globalThis.indexedDB) { reject(new Error('当前浏览器不支持本地图片存储，请换用常规浏览器。')); return; }
